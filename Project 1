@@ -1,0 +1,239 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Food {
+    int id;
+    string name;
+    int price;
+};
+
+struct CartItem {
+    int id;
+    string name;
+    int price;
+    int itemCount;
+};
+
+Food foods[5];
+int foodCount = 0;
+
+CartItem cart[20];
+int cartCount = 0;
+
+
+int readInt(const string &prompt) {
+    int val;
+    while (true) {
+        cout << prompt;
+        if (cin >> val) {
+            cin.ignore(1000, '\n'); // buang sisa input
+            return val;
+        } else {
+            cout << "INPUT FOOD.\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+}
+
+
+void addFood(int id, string name, int price) {
+    foods[foodCount++] = {id, name, price};
+}
+
+
+void showMenu() {
+    int width = 30;
+    for (int i = 0; i < foodCount; i++) {
+        string idLine = "ID: " + to_string(foods[i].id);
+        string nameLine = "Name: " + foods[i].name;
+        string priceLine = "Price: " + to_string(foods[i].price);
+
+        auto padRight = [&](string s) {
+            int spaces = width - 2 - s.length();
+            for (int i = 0; i < spaces; i++) s += " ";
+            return s;
+        };
+
+        cout << "\n[ Food ]\n";
+        cout << "+" << string(width - 2, '-') << "+\n";
+        cout << "|" << padRight(idLine) << "|\n";
+        cout << "|" << padRight(nameLine) << "|\n";
+        cout << "|" << padRight(priceLine) << "|\n";
+        cout << "+" << string(width - 2, '-') << "+\n";
+    }
+}
+
+
+void addToCart() {
+    while (true) {
+        int id = readInt("\nINPUT ID FOODS (0 for end order): ");
+        if (id == 0) break;
+
+        bool found = false;
+        for (int i = 0; i < foodCount; i++) {
+            if (foods[i].id == id) {
+                found = true;
+                int itemCount = readInt("Jumlah item : ");
+                cart[cartCount++] = {foods[i].id, foods[i].name, foods[i].price, itemCount};
+                cout << "Ditambahkan ke pesanan!\n";
+                break;
+            }
+        }
+        if (!found) cout << "ID tidak ditemukan.\n";
+    }
+}
+
+
+void showCart() {
+    if (cartCount == 0) {
+        cout << "\nTIDAK ADA PESANAN!\n";
+        return;
+    }
+
+    cout << "\n PESANAN SAAT INI \n";
+    int total = 0;
+    for (int i = 0; i < cartCount; i++) {
+        int sub = cart[i].price * cart[i].itemCount;
+        total += sub;
+        cout << cart[i].id << " - " << cart[i].name
+             << " x" << cart[i].itemCount
+             << " = Rp " << sub << endl;
+    }
+    cout << "TOTAL: Rp " << total << "\n";
+}
+
+
+void editCart() {
+    showCart();
+    int id = readInt("\nMasukkan ID makanan yang ingin diedit: ");
+    for (int i = 0; i < cartCount; i++) {
+        if (cart[i].id == id) {
+            int newCount = readInt("Jumlah baru : ");
+            cart[i].itemCount = newCount;
+            cout << "Jumlah diperbarui.\n";
+            return;
+        }
+    }
+    cout << "ID tidak ditemukan.\n";
+}
+
+
+void deleteItem() {
+    showCart();
+    int id = readInt("\nMasukkan ID makanan yang ingin dihapus: ");
+    for (int i = 0; i < cartCount; i++) {
+        if (cart[i].id == id) {
+            for (int j = i; j < cartCount - 1; j++) {
+                cart[j] = cart[j + 1];
+            }
+            cartCount--;
+            cout << "Item dihapus.\n";
+            return;
+        }
+    }
+    cout << "ID tidak ditemukan.\n";
+}
+
+
+void finalizeOrder() {
+    if (cartCount == 0) {
+        cout << "Tidak ada pesanan.\n";
+        return;
+    }
+
+    cout << "\n STRUK PEMBELIAN \n";
+    int total = 0;
+    int width = 30;
+
+    for (int i = 0; i < cartCount; i++) {
+        int sub = cart[i].price * cart[i].itemCount;
+        total += sub;
+
+        auto padRight = [&](string s) {
+            int spaces = width - 2 - s.length();
+            for (int i = 0; i < spaces; i++) s += " ";
+            return s;
+        };
+
+        cout << "\n[ Food ]\n";
+        cout << "+" << string(width - 2, '-') << "+\n";
+        cout << "|" << padRight("ID: " + to_string(cart[i].id)) << "|\n";
+        cout << "|" << padRight("Name: " + cart[i].name) << "|\n";
+        cout << "|" << padRight("Qty: " + to_string(cart[i].itemCount)) << "|\n";
+        cout << "|" << padRight("Subtotal: " + to_string(sub)) << "|\n";
+        cout << "+" << string(width - 2, '-') << "+\n";
+    }
+
+    cout << "\nTOTAL AKHIR: Rp " << total << endl;
+
+    
+    int bayar = 0;
+    while (bayar < total) {
+        bayar = readInt("Masukkan jumlah bayar: Rp ");
+        if (bayar < total) {
+            cout << "Uang kurang! Masukkan lagi.\n";
+        }
+    }
+
+    int kembalian = bayar - total;
+    cout << "Kembalian: Rp " << kembalian << endl;
+    cout << "\nTerima kasih telah memesan!\n";
+
+   
+    cartCount = 0;
+}
+
+int main() {
+    
+    addFood(001, ".....", 25000);
+    addFood(002, ".....", 40000);
+    addFood(003, ".....", 20000);
+    addFood(004, ".....", 15000);
+    addFood(005, ".....", 5000);
+
+    
+    while (true) {
+        
+        cout << "1. Tampilkan Menu Makanan\n";
+        cout << "2. Cancel / Keluar\n";
+
+        int pilihan = readInt("Pilih: ");
+        if (pilihan == 1) {
+            showMenu();
+            break;
+        } else if (pilihan == 2) {
+            cout << "Terima kasih!\n";
+            return 0;
+        } else {
+            cout << "Pilihan salah!\n";
+        }
+    }
+
+   
+    while (true) {
+        cout << "Lanjutkan pesanan?" << endl;
+        cout << "1. Lihat Menu Makanan\n";
+        cout << "2. Tambah Pesanan\n";
+        cout << "3. Edit Pesanan\n";
+        cout << "4. Hapus Pesanan\n";
+        cout << "5. Lihat Pesanan\n";
+        cout << "6. Order / Bayar\n";
+        cout << "7. Keluar\n";
+
+        int pilihan = readInt("Pilih: ");
+        switch (pilihan) {
+            case 1: showMenu(); break;
+            case 2: addToCart(); break;
+            case 3: editCart(); break;
+            case 4: deleteItem(); break;
+            case 5: showCart(); break;
+            case 6: finalizeOrder(); break;
+            case 7: cout << "Terima kasih!\n"; return 0;
+            default: cout << "Pilihan salah!\n";
+        }
+    }
+
+    return 0;
+}
