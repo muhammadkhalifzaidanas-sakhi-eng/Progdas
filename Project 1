@@ -21,21 +21,26 @@ int foodCount = 0;
 CartItem cart[20];
 int cartCount = 0;
 
+string customerName;
+string voucher;
+double discountPercent = 0;
+
 
 int readInt(const string &prompt) {
     int val;
     while (true) {
         cout << prompt;
         if (cin >> val) {
-            cin.ignore(1000, '\n'); // buang sisa input
+            cin.ignore(1000, '\n');
             return val;
         } else {
-            cout << "INPUT FOOD.\n";
+            cout << "\n";
             cin.clear();
             cin.ignore(1000, '\n');
         }
     }
 }
+
 
 
 void addFood(int id, string name, int price) {
@@ -66,10 +71,11 @@ void showMenu() {
 }
 
 
+
 void addToCart() {
     while (true) {
-        int id = readInt("\nINPUT ID FOODS (0 for end order): ");
-        if (id == 0) break;
+        int id = readInt("\nINPUT ID FOOD (INPUT 0 untuk Selesai): ");
+        if (id == 0) return;
 
         bool found = false;
         for (int i = 0; i < foodCount; i++) {
@@ -77,13 +83,14 @@ void addToCart() {
                 found = true;
                 int itemCount = readInt("Jumlah item : ");
                 cart[cartCount++] = {foods[i].id, foods[i].name, foods[i].price, itemCount};
-                cout << "Ditambahkan ke pesanan!\n";
+                cout << "Ditambahkan!\n";
                 break;
             }
         }
         if (!found) cout << "ID tidak ditemukan.\n";
     }
 }
+
 
 
 void showCart() {
@@ -105,14 +112,19 @@ void showCart() {
 }
 
 
+
+
+
 void editCart() {
     showCart();
-    int id = readInt("\nMasukkan ID makanan yang ingin diedit: ");
+    int id = readInt("\nMasukkan ID untuk edit (0 kembali): ");
+    if (id == 0) return;
+
     for (int i = 0; i < cartCount; i++) {
         if (cart[i].id == id) {
             int newCount = readInt("Jumlah baru : ");
             cart[i].itemCount = newCount;
-            cout << "Jumlah diperbarui.\n";
+            cout << "Diperbarui.\n";
             return;
         }
     }
@@ -122,7 +134,9 @@ void editCart() {
 
 void deleteItem() {
     showCart();
-    int id = readInt("\nMasukkan ID makanan yang ingin dihapus: ");
+    int id = readInt("\nMasukkan ID untuk hapus (INPUT 0 untuk Kembali): ");
+    if (id == 0) return;
+
     for (int i = 0; i < cartCount; i++) {
         if (cart[i].id == id) {
             for (int j = i; j < cartCount - 1; j++) {
@@ -137,89 +151,97 @@ void deleteItem() {
 }
 
 
+
+void inputVoucher() {
+    cout << "\nMasukkan Kode Voucher (0 = Tanpa Voucher): ";
+    getline(cin, voucher);
+
+    if (voucher == "0") {
+        discountPercent = 0;
+        cout << "Tanpa voucher.\n";
+        return;
+    }
+
+    if (voucher == "DISK10") discountPercent = 10;
+    else if (voucher == "DISK20") discountPercent = 20;
+    else {
+        cout << "Kode salah! Voucher tidak diterapkan.\n";
+        discountPercent = 0;
+    }
+}
+
+
 void finalizeOrder() {
     if (cartCount == 0) {
         cout << "Tidak ada pesanan.\n";
         return;
     }
 
-    cout << "\n STRUK PEMBELIAN \n";
-    int total = 0;
-    int width = 30;
+    cout << "\nMasukkan Nama Pemesan: ";
+    getline(cin, customerName);
 
+    inputVoucher();  
+
+    cout << "\n  STRUK PEMBELIAN  \n";
+    cout << "Nama Pemesan : " << customerName << endl;
+
+    int total = 0;
     for (int i = 0; i < cartCount; i++) {
         int sub = cart[i].price * cart[i].itemCount;
         total += sub;
-
-        auto padRight = [&](string s) {
-            int spaces = width - 2 - s.length();
-            for (int i = 0; i < spaces; i++) s += " ";
-            return s;
-        };
-
-        cout << "\n[ Food ]\n";
-        cout << "+" << string(width - 2, '-') << "+\n";
-        cout << "|" << padRight("ID: " + to_string(cart[i].id)) << "|\n";
-        cout << "|" << padRight("Name: " + cart[i].name) << "|\n";
-        cout << "|" << padRight("Qty: " + to_string(cart[i].itemCount)) << "|\n";
-        cout << "|" << padRight("Subtotal: " + to_string(sub)) << "|\n";
-        cout << "+" << string(width - 2, '-') << "+\n";
+        cout << cart[i].name << " x" << cart[i].itemCount
+             << " = Rp " << sub << endl;
     }
 
-    cout << "\nTOTAL AKHIR: Rp " << total << endl;
+    double cut = (discountPercent / 100.0) * total;
+    int finalTotal = total - (int)cut;
+
+    cout << "\nSubtotal : Rp " << total << endl;
+    cout << "Diskon   : " << discountPercent << "% (Rp " << (int)cut << ")\n";
+    cout << "TOTAL AKHIR : Rp " << finalTotal << endl;
+
 
     
-    int bayar = 0;
-    while (bayar < total) {
-        bayar = readInt("Masukkan jumlah bayar: Rp ");
-        if (bayar < total) {
-            cout << "Uang kurang! Masukkan lagi.\n";
+    int bayar;
+    while (true) {
+        bayar = readInt("\nMasukkan nominal bayar: Rp ");
+
+        if (bayar == finalTotal) {
+            cout << "\nPembayaran BERHASIL!\n";
+            break;
+        } else {
+            cout << "Nominal SALAH! Pembayaran gagal.\n";
+            
         }
     }
+   
 
-    int kembalian = bayar - total;
-    cout << "Kembalian: Rp " << kembalian << endl;
+
     cout << "\nTerima kasih telah memesan!\n";
 
-   
     cartCount = 0;
 }
 
 int main() {
-    
-    addFood(001, ".....", 25000);
-    addFood(002, ".....", 40000);
-    addFood(003, ".....", 20000);
-    addFood(004, ".....", 15000);
-    addFood(005, ".....", 5000);
-
-    
-    while (true) {
-        
-        cout << "1. Tampilkan Menu Makanan\n";
-        cout << "2. Cancel / Keluar\n";
-
-        int pilihan = readInt("Pilih: ");
-        if (pilihan == 1) {
-            showMenu();
-            break;
-        } else if (pilihan == 2) {
-            cout << "Terima kasih!\n";
-            return 0;
-        } else {
-            cout << "Pilihan salah!\n";
-        }
-    }
 
    
+    addFood(1, "Makanan1", 25000);
+    addFood(2, "Makanan1", 40000);
+    addFood(3, "Makanan1", 20000);
+    addFood(4, "Makanan1", 15000);
+    addFood(5, "Makanan1", 5000);
+
+   
+    
+
     while (true) {
-        cout << "Lanjutkan pesanan?" << endl;
+        
         cout << "1. Lihat Menu Makanan\n";
         cout << "2. Tambah Pesanan\n";
         cout << "3. Edit Pesanan\n";
         cout << "4. Hapus Pesanan\n";
         cout << "5. Lihat Pesanan\n";
-        cout << "6. Order / Bayar\n";
+        cout << "6. Bayar / Order\n";
         cout << "7. Keluar\n";
 
         int pilihan = readInt("Pilih: ");
