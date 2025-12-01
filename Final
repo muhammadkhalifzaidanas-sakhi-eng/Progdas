@@ -1,0 +1,287 @@
+#include "mainwindow.h"
+#include "./ui_mainwindow.h"
+#include <QPixmap>
+#include<QLocale>
+#include <QMessageBox>
+
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    ui->textNota->setReadOnly(true);
+
+    QPixmap pix1(":/resources/IMG/meal ideas.png");
+    ui->GambarBintang->setPixmap(
+        pix1.scaled(
+            ui->GambarBintang->size(),
+            Qt::KeepAspectRatio,
+            Qt::SmoothTransformation
+            )
+        );
+
+
+    connect(ui->pushButton_15, &QPushButton::clicked,
+            this, &MainWindow::on_pushButton_15_clicked);
+
+    connect(ui->NextButtonSelected, &QPushButton::clicked,
+            this, &MainWindow::on_NextButtonSelected_clicked);
+
+    connect(ui->pushButton_17, &QPushButton::clicked,
+            this, &MainWindow::on_pushButton_17_clicked);
+
+    MenuItem m1 = {"Nasi Ayam Geprek", 40000, 0};
+    MenuItem m2 = {"Beef Tempura", 50000, 0};
+    MenuItem m3 = {"Nasi Jamur Krispi", 35000, 0};
+    MenuItem m4 = {"Nasi Katsu", 25000, 0};
+
+    pesanan.append(m1);
+    pesanan.append(m2);
+    pesanan.append(m3);
+    pesanan.append(m4);
+}
+
+
+    MainWindow::~MainWindow()
+{
+    delete ui;
+}
+
+void MainWindow::tampilkanNota()
+{
+    QString nama = ui->nameLine->text();
+    QString payment = ui->comboBox->currentText();
+
+    QString nota;
+    nota += "==============================================\n";
+    nota += "                                                   MEAL CORNER                 \n";
+    nota += "==============================================\n";
+
+    nota += "Nama : " + nama + "\n";
+
+    QLocale lokal("id_ID");
+
+    int totalAkhir = 0;
+
+    for (const MenuItem &m : pesanan)
+    {
+        if (m.jumlah > 0)
+        {
+            QString harga = lokal.toString(m.harga * m.jumlah);
+            nota += QString("%1    x%2   Rp %3\n")
+                        .arg(m.nama)
+                        .arg(m.jumlah)
+                        .arg(harga);
+
+            totalAkhir += m.harga * m.jumlah;
+
+        }
+    }
+
+    nota += "\n-------------------------===================\n";
+    nota += QString("TOTAL        Rp %1\n").arg(lokal.toString(totalAkhir));
+    nota += "Pembayaran : " + payment + "\n";
+    nota += "==============================================\n";
+    nota += "Terima kasih!\n";
+
+    ui->textNota->setText(nota);
+}
+
+
+void MainWindow::on_MENUBUTTON_clicked()
+{
+  ui->stackedWidget->setCurrentIndex(5);
+
+
+}
+
+
+void MainWindow::on_pushButton_6_clicked()
+{
+    countMenu1++;
+    ui->lcdMenu1->display(countMenu1);
+    pesanan[0].jumlah++;
+
+}
+
+
+void MainWindow::on_pushButton_7_clicked()
+{
+    if (countMenu1 > 0)
+        countMenu1--;
+
+    ui->lcdMenu1->display(countMenu1);
+    pesanan[0].jumlah--;
+}
+
+
+void MainWindow::on_pushButton_8_clicked()
+{
+    countMenu2++;
+    ui->lcdMenu2->display(countMenu2);
+    pesanan[1].jumlah++;
+}
+
+
+void MainWindow::on_pushButton_11_clicked()
+{
+    if (countMenu2 > 0)
+        countMenu2--;
+
+    ui->lcdMenu2->display(countMenu2);
+    pesanan[1].jumlah--;
+}
+
+
+void MainWindow::on_pushButton_9_clicked()
+{
+    countMenu3++;
+    ui->lcdMenu3->display(countMenu3);
+    pesanan[2].jumlah++;
+}
+
+
+
+void MainWindow::on_pushButton_12_clicked()
+{
+    if (countMenu3 > 0)
+        countMenu3--;
+
+    ui->lcdMenu3->display(countMenu3);
+    pesanan[2].jumlah--;
+}
+
+
+void MainWindow::on_pushButton_10_clicked()
+{
+    countMenu4++;
+    ui->lcdMenu4->display(countMenu4);
+    pesanan[3].jumlah++;
+}
+
+
+void MainWindow::on_pushButton_13_clicked()
+{
+    if (countMenu4 > 0)
+        countMenu4--;
+
+    ui->lcdMenu4->display(countMenu4);
+    pesanan[3].jumlah--;
+}
+
+
+
+
+
+
+void MainWindow::on_Back2_clicked()
+{
+     ui->stackedWidget->setCurrentIndex(0);
+}
+
+
+void MainWindow::on_ViewCartButton_clicked()
+{
+     ui->stackedWidget->setCurrentIndex(1);
+
+    ui->listWidget->clear();
+
+    QLocale lokal("id_ID");
+
+    for (const MenuItem &m : pesanan)
+    {
+        if (m.jumlah > 0)
+        {
+            QString hargaFormat = lokal.toString(m.harga * m.jumlah);
+
+            QString item = QString("%1 x%2  =  Rp %3")
+                               .arg(m.nama)
+                               .arg(m.jumlah)
+                               .arg(hargaFormat);
+
+            ui->listWidget->addItem(item);
+        }
+    }
+    int total = 0;
+    for (const MenuItem &m : pesanan)
+    {
+        total += m.harga * m.jumlah;
+    }
+
+    QString totalFormat = lokal.toString(total);
+    ui->TOTAL->setText("Rp" + totalFormat);
+}
+
+
+void MainWindow::on_pushButton_15_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(5);
+}
+
+
+void MainWindow::on_NextButtonSelected_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(2);
+}
+
+
+void MainWindow::on_pushButton_17_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(1);
+}
+
+
+void MainWindow::on_pushButton_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(4);
+    tampilkanNota();
+}
+
+
+void MainWindow::on_pushButton_18_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(3);
+}
+
+
+void MainWindow::on_pushButton_16_clicked()
+{
+    QMessageBox::StandardButton reply;
+    reply = QMessageBox::question(
+        this,
+        "Konfirmasi Pembayaran",
+        "Apakah Anda yakin ingin melanjutkan pembayaran?",
+        QMessageBox::Yes | QMessageBox::No
+        );
+
+    if (reply == QMessageBox::No)
+    {
+        return; // batal bayar
+    }
+
+    ui->stackedWidget->setCurrentIndex(3);
+
+    tampilkanNota();
+}
+
+
+
+
+void MainWindow::on_pushButton_2_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(0);
+}
+
+
+void MainWindow::on_pushButton_21_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(0);
+}
+
+
+void MainWindow::on_pushButton_20_clicked()
+{
+    ui->stackedWidget->setCurrentIndex(6);
+}
+
